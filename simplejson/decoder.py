@@ -419,7 +419,7 @@ class JSONDecoder(object):
         self.parse_float = parse_float or float
         self.parse_int = parse_int or bounded_int
         self.parse_constant = parse_constant or (
-            allow_nan or _CONSTANTS.__getitem__)
+            _CONSTANTS.__getitem__ if allow_nan else None)
         self.strict = strict
         self.extended_escapes = extended_escapes
         self.array_hook = array_hook
