@@ -1,0 +1,66 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_gen-case__simplejson__extended-string-escapes__logic-algorithm__f3cdee44_goldeneye_oj79oer7/repo  (read & edit files here)
+- Docker container: bugbash-927657de  (test here, repo mounted at /repo)
+
+## Problem Statement
+## NaN and Infinity handling completely broken after upgrading
+
+Hi, I just upgraded simplejson to the latest version and my application is now behaving very strangely with special float values.
+
+I have two issues:
+
+**1. Parsing NaN/Infinity crashes with a TypeError**
+
+I'm loading telemetry data from an external API that sometimes includes NaN values in the JSON payload. I've always parsed these with the non-strict float mode enabled. After upgrading, this now crashes with some kind of internal type error about a boolean not being callable. I've never seen this error before — it was working fine on the previous version.
+
+Basically my code does something like:
+```python
+import simplejson as json
+result = json.loads(payload, allow_nan=True)
+```
+
+And if the payload contains things like `NaN` or `Infinity`, it now blows up instead of giving me the float values.
+
+**2. NaN and Infinity are now silently accepted by default**
+
+This is actually even scarier. I have validation code that intentionally does NOT enable the non-standard float mode, because I want to reject any input that contains NaN or Infinity — those values cause problems downstream in our analytics pipeline. After the upgrade, those values are now being silently parsed and accepted without any error, even though I haven't opted into accepting them.
+
+So my data validation is basically broken and garbage is flowing through.
+
+I'm not sure what changed. My best guess is maybe some dependency or Python version interaction changed how the special float values are constructed? I'm on Python 3.11 on Ubuntu. Or maybe there's some new default that changed?
+
+This is a pretty serious regression for us since it affects both directions — explicit opt-in is broken AND the implicit opt-out no longer works. We had to roll back to the previous version to unblock our production pipeline.
+
+Thanks for looking into this.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-927657de bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__simplejson__extended-string-escapes__logic-algorithm__f3cdee44_goldeneye_oj79oer7/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-927657de bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow simplejson/tests/test_float.py::TestFloat::test_degenerates_deny -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__simplejson__extended-string-escapes__logic-algorithm__f3cdee44_goldeneye_oj79oer7/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__simplejson__extended-string-escapes__logic-algorithm__f3cdee44_goldeneye_oj79oer7/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-927657de bash -c "cd /repo && python3 -m pytest simplejson/tests/test_float.py::TestFloat::test_degenerates_allow simplejson/tests/test_float.py::TestFloat::test_degenerates_deny -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__simplejson__extended-string-escapes__logic-algorithm__f3cdee44_goldeneye_oj79oer7/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
